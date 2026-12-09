@@ -1,0 +1,80 @@
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+conda-meta/
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Model weights & checkpoints
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.bin
+*.safetensors
+*.h5
+*.hdf5
+*.keras
+*.onnx
+*.npy
+*.npz
+checkpoints/
+pretrained/
+vendor/
+
+# Raw datasets, genomic references & sequence dumps (keep example_format/)
+data/*
+!data/README.md
+!data/example_format/
+!data/example_format/**
+*.fa
+*.fasta
+*.fna
+*.fq
+*.fastq
+*.bam
+*.sam
+*.bed
+*.bw
+*.bigWig
+*.tsv
+*.gz
+*.bz2
+*.zip
+*.tar
+
+# Experiment outputs & logs
+output/
+outputs/
+results/
+logs/
+*.log
+*.out
+*.err
+wandb/
+runs/
+tb_logs/
+
+# Notebooks
+.ipynb_checkpoints/
+*.ipynb

@@ -1,0 +1,39 @@
+# Reddy et al. (2024) 250 bp hematopoietic MPRA dataset — Latent Diffusion Denoiser
+dataset: reddy
+train_data: data/reddy/train.csv
+val_data: data/reddy/val.csv
+dnabert_path: pretrained/DNABERT-2-117M
+output_dir: checkpoints/reddy/dlm_denoiser
+
+# Tokenization & latent space
+max_seq_len: 62
+vocab_size: 4096
+embedding_dim: 768
+pad_token_id: 3
+
+# Denoiser architecture (DLMTransformerDenoiser, 91.42M total / 88.27M trainable)
+model_channels: 128
+in_channels: 768
+out_channels: 768
+dropout: 0.1
+
+# Linear Gaussian diffusion schedule
+timesteps: 2000
+beta_start: 0.0001
+beta_end: 0.02
+beta_schedule: linear
+rescale_timesteps: true
+rescale_mse: true
+
+# Optimization (effective batch size = 1024)
+batch_size: 1024
+gradient_accumulation_steps: 4
+denoiser_lr: 0.0001
+weight_decay: 0.0
+grad_clip: 1.0
+warmup_steps: 500
+max_epochs: 500
+min_epochs: 100
+patience_epochs: 20
+early_stop_min_delta: 0.0001
+seed: 42

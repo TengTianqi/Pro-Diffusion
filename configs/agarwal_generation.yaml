@@ -1,0 +1,41 @@
+# Agarwal et al. (2025) — Final paper predictor-guided generation (uniform uncalibrated protocol)
+dataset: agarwal
+cell_names: [HepG2, K562, WTC11]
+dlm_checkpoint: checkpoints/agarwal/dlm_denoiser/final_model.pt
+rdc_checkpoint: checkpoints/agarwal/probert_rdc/best_model.pt
+dnabert_path: pretrained/DNABERT-2-117M
+output_dir: output/agarwal_generated
+
+# Shared sampling parameters (single 24 GB RTX 4090: ~15.7 GB peak VRAM at batch_size=128)
+num_samples_per_cell: 2000
+batch_size: 128
+seq_len: 62
+timesteps: 2000
+rdc_diffusion_timesteps: 2000
+langevin_steps: 5
+step_size: 0.05
+guidance_schedule: linear
+guidance_end_step: 0
+realism_coef: 0.1
+rounding_mode: knn
+
+# Per-cell guidance settings (identical across all three cell types)
+cell_configs:
+  HepG2:
+    target_celltype: 0
+    guidance_scale: 5.0
+    encourage_weight: 1.0
+    suppress_weight: 1.0
+    logp_coef: 0.001
+  K562:
+    target_celltype: 1
+    guidance_scale: 5.0
+    encourage_weight: 1.0
+    suppress_weight: 1.0
+    logp_coef: 0.001
+  WTC11:
+    target_celltype: 2
+    guidance_scale: 5.0
+    encourage_weight: 1.0
+    suppress_weight: 1.0
+    logp_coef: 0.001
