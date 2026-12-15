@@ -28,7 +28,8 @@ Pro-Diffusion/
 │   ├── legnet90/             # Independent 90-member MPRA-LegNet CV evaluator (Fig. 3b/4, App. 4)
 │   ├── chrombpnet_eval/      # ChromBPNet chromatin accessibility & quantile alignment (Fig. 3c-d, App. 5)
 │   ├── sequence_diversity/   # Normalized Hamming novelty & pairwise diversity (Table 2, App. 6)
-│   └── motif_and_programs/   # FIMO enrichment, 250 bp density check, co-occurrence, NMF, P1 network (Fig. 3e-h, App. 7)
+│   ├── motif_and_programs/   # FIMO enrichment, 250 bp density check, co-occurrence, NMF, P1 network (Fig. 3e-h, App. 7)
+│   └── case_study/           # Base-pair ISM, causal motif ablation, ChromBPNet DNase profiles & figure (Case Study, App. 8)
 ├── scripts/                  # End-to-end runnable shell pipelines
 └── data/                     # Public dataset instructions & 5-row format templates
 ```
@@ -169,6 +170,41 @@ python evaluation/motif_and_programs/run_fimo_enrichment.py \
     --bg-csv data/reddy/train.csv \
     --meme-file data/jaspar/JASPAR2022_CORE_vertebrates_non-redundant_pfms_meme.txt \
     --output-dir output/motif_enrichment/THP1
+
+# 4f. Base-pair causal case study: candidate screening, MPRA-LegNet ISM, motif ablation & ChromBPNet DNase profiles (Case Study & Appendix 8)
+python evaluation/case_study/select_candidates.py \
+    --legnet-dir output/legnet90_scores \
+    --probert-dir output/probert_r_scores \
+    --chrombpnet-dir output/chrombpnet_qn \
+    --fimo-dir output/motif_enrichment \
+    --fasta-dir output/motif_enrichment \
+    --train-csv data/reddy/train.csv \
+    --meme-file data/jaspar/JASPAR2022_CORE_vertebrates_non-redundant_pfms_meme.txt \
+    --output-json output/case_study/top_candidates.json
+
+python evaluation/case_study/run_legnet_ism.py \
+    --candidates-json output/case_study/top_candidates.json \
+    --models-root checkpoints/reddy/legnet90 \
+    --output-dir output/case_study --gpu 0
+
+python evaluation/case_study/build_ablation_library.py \
+    --candidates-json output/case_study/top_candidates.json \
+    --fimo-dir output/motif_enrichment \
+    --output-dir output/case_study
+
+python evaluation/case_study/score_ablation_legnet90.py \
+    --ablation-csv output/case_study/ablation_sequences.csv \
+    --models-root checkpoints/reddy/legnet90 \
+    --output-dir output/case_study --gpu 0
+
+python evaluation/case_study/score_ablation_chrombpnet.py \
+    --ablation-csv output/case_study/ablation_sequences.csv \
+    --models-dir pretrained/chrombpnet_models \
+    --output-dir output/case_study --gpu 0
+
+python evaluation/case_study/plot_case_study.py \
+    --input-dir output/case_study \
+    --output-dir output/case_study
 ```
 
 Convenience end-to-end shell pipelines are also provided in [`scripts/run_reddy_pipeline.sh`](scripts/run_reddy_pipeline.sh), [`scripts/run_agarwal_pipeline.sh`](scripts/run_agarwal_pipeline.sh), and [`scripts/run_evaluations.sh`](scripts/run_evaluations.sh).
